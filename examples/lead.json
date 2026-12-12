@@ -1,0 +1,7 @@
+{
+  "id": "DEMO-001",
+  "title": "帮忙调通 G4 的 CAN FD，给个报价",
+  "target": "STM32G474，板卡版次待确认",
+  "hardware": "unknown",
+  "budget_cny": 5000
+}

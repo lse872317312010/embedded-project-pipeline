@@ -1,0 +1,2 @@
+Synthetic example only. No bench test was run.
+BUS,bench,10000,frames

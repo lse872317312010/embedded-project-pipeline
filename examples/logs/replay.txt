@@ -1,0 +1,2 @@
+Synthetic example only. No host test was run.
+RX,host,0,errors

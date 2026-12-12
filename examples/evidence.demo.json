@@ -1,0 +1,22 @@
+{
+  "kind": "demo",
+  "notice": "演示数据，非实测，不能用于客户验收。",
+  "order_sha256": "4c824bf65b4f1c8bb4d881e0f81bb2320ee1e7a57f0691546a73e6ce144120c8",
+  "revision": "dddddddddddddddddddddddddddddddddddddddd",
+  "results": {
+    "RX": {
+      "method": "host",
+      "value": 0,
+      "unit": "条",
+      "file": "logs/replay.txt",
+      "sha256": "5ceaf8ea97cfacc3fa83fbd979fac64333aafa9a62bc3f628302bba63b650b84"
+    },
+    "BUS": {
+      "method": "bench",
+      "value": 10000,
+      "unit": "帧",
+      "file": "logs/bus.txt",
+      "sha256": "5a82d042e025844fae186843bc639d1bd0b5629fbbbf553eed309613a6fa2331"
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "DEMO-001",
+  "title": "STM32G474 自定义 CAN FD 报文收发与解析",
+  "target": "客户评估板 Rev.B，STM32G474VET6，外置 CAN FD 收发器",
+  "toolchain": "STM32CubeG4 1.6.1、Arm GNU Toolchain 13.2.Rel1、CMake 3.28",
+  "hardware": "available",
+  "scope": "单通道 FDCAN1，仲裁段 1 Mbit/s、数据段 4 Mbit/s，按协议草案 v2 解析 3 类报文。",
+  "exclusions": "不含 PCB 修改、Bootloader、上位机开发及量产认证。",
+  "deliverables": ["驱动源码及 CMake 构建说明", "测试固件", "回放向量与台架记录"],
+  "available_hours": 28,
+  "budget_cny": 5000,
+  "rate_cny_per_hour": 160,
+  "expenses_cny": 180,
+  "tasks": [
+    {"name": "板卡、时钟树与协议核对", "low_h": 2, "high_h": 3},
+    {"name": "驱动适配与解析器", "low_h": 6, "high_h": 9},
+    {"name": "主机回放和双节点联调", "low_h": 4, "high_h": 8},
+    {"name": "交付整理与复测", "low_h": 2, "high_h": 4}
+  ],
+  "acceptance": [
+    {"id": "RX", "method": "host", "condition": "回放协议 v2 的 100 条有效及异常向量，统计解析结果错误数", "op": "==", "limit": 0, "unit": "条"},
+    {"id": "BUS", "method": "bench", "condition": "双节点直连，发送 10000 帧 64 字节递增序号报文，周期 1 ms，统计完整且按序收到的帧数", "op": "==", "limit": 10000, "unit": "帧"}
+  ]
+}
