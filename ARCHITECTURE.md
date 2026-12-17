@@ -1,4 +1,26 @@
-# 输入输出与实现边界
+# 生产架构与现有接口
+
+## 生产链设计
+
+以下为选型依据和待验证方案。首轮只跑通一条设计源路径。嘉立创作为生产端，EDA 依据源工程选择，避免为了自动化强制转板。
+
+| 环节 | 先复用的公开实践 | 首轮验证边界 |
+| --- | --- | --- |
+| 嘉立创 EDA 原生设计 | [专业版导出能力](https://prodocs.lceda.cn/cn/introduction/std-vs-pro/) | 先接收原生 Gerber、BOM、坐标文件。另测能否无界面导出，手工导出计入人工介入 |
+| KiCad 工程 | [KiBot 内置 JLCPCB 配置](https://kibot.readthedocs.io/en/latest/configuration/imports.html) | 默认模板仅含贴片件。含通孔连接器时比较 JLCPCB_with_THT 和实际装配范围。用国内平台预览核对，禁止直接假定格式兼容 |
+| 发布检查 | [BoardReadyOps 的独立校验模式](https://github.com/oaslananka/boardreadyops) | 用 P0 反例评估已有检查，记录漏检。先评估 AGPL-3.0 许可与部署方式，再决定是否引入 |
+| 贴装资料 | [嘉立创坐标文件规范](https://www.jlc.com/portal/q7i53182.html) | 按装配变体排除不装件，展开 BOM 合并位号，核对待贴集合。坐标每行一个位号，拒绝重复、缺失、多余项和不明单位。另核对层面、原点与旋转 |
+| 制造与采购 | [嘉立创开放平台说明](https://www.jlc.com/portal/q7i64392.html) · [接入入口](https://open.jlc.com/) | PCB 公布计价、下单、返单和跟踪能力。SMT 先验证查单、进度和器件信息。自动贴片下单、支付、商城库存权限逐项核实，未核实前不启用 |
+| 固件与台架 | 现有工程构建命令、[OpenHTF 测量与判定](https://github.com/google/openhtf/blob/master/openhtf/core/measurements.py) | 保留原始总线日志，先复算示例的 RX 和 BUS 指标，再评估是否需要引入台架框架 |
+
+### 执行和恢复
+
+- 工程任务输入为任务号、硬件版本、装配变体、固件提交、生产数量、验收条件和授权引用。销售订单可选。现有 plan 仅用于估算，不作为生产入口。
+- Agent 读取任务并调用现成 CLI，保存命令、返回码、报告路径与摘要。复用现有 CI 做公开样例回归。真实设计与客户资料只在授权环境处理。
+- 每次发单前持久化批次号、动作、生产包摘要、工艺、数量和请求状态。同一批次相同请求不得重复发出。超时先查单，无法唯一匹配则暂停。变更文件或数量后重新计价并核验授权。合法复产分配新批次号。
+- 每件实物关联制造单号、固件和原始测量。区分资料通过、供应商受理、实物通过和客户验收。现有 verify 仅核对申报值与文件摘要。
+
+## v0.1 离线接口
 
 `pipeline/__init__.py` 提供 `plan(order)` 和 `verify(order, evidence, directory)`。命令行入口负责 JSON 读取、重复键检查、Markdown 展示及退出码。两个阶段均按输入重新计算，无数据库或外部服务依赖。
 
